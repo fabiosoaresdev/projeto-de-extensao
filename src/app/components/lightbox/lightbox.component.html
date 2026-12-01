@@ -1,5 +1,11 @@
 @if (lightbox.isOpen()) {
-  <div class="lightbox-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-label="Visualizador de Imagem">
+  <div class="lightbox-backdrop"
+       (click)="onBackdropClick($event)"
+       (touchstart)="onTouchStart($event)"
+       (touchend)="onTouchEnd($event)"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Visualizador de Imagem">
     <button type="button" class="lightbox-close-btn" (click)="lightbox.close()" aria-label="Fechar visualizador">
       <i class="bi bi-x-lg"></i>
     </button>

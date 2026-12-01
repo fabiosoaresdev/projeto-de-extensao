@@ -1,4 +1,5 @@
-import { Component, HostListener, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { ScrollState, SmoothScrollService } from '../../services/smooth-scroll.service';
 
 @Component({
   selector: 'app-back-to-top',
@@ -12,34 +13,45 @@ import { Component, HostListener, signal } from '@angular/core';
             title="Voltar ao topo">
       <svg class="progress-ring" width="48" height="48" viewBox="0 0 48 48">
         <circle class="progress-ring-bg" stroke="#e2e8f0" stroke-width="3" fill="transparent" r="21" cx="24" cy="24"/>
-        <circle class="progress-ring-fill" stroke="#28a745" stroke-width="3" fill="transparent" r="21" cx="24" cy="24"
-                [style.stroke-dasharray]="circumference"
-                [style.stroke-dashoffset]="dashOffset()"/>
+        <circle #progressCircle class="progress-ring-fill" stroke="#28a745" stroke-width="3" fill="transparent" r="21" cx="24" cy="24"
+                [attr.stroke-dasharray]="circumference"
+                [attr.stroke-dashoffset]="circumference"/>
       </svg>
       <i class="bi bi-chevron-up back-to-top-icon"></i>
     </button>
   `
 })
-export class BackToTopComponent {
+export class BackToTopComponent implements OnInit, OnDestroy {
+  private readonly smoothScroll = inject(SmoothScrollService);
+
+  @ViewChild('progressCircle', { static: true })
+  private progressCircleRef?: ElementRef<SVGCircleElement>;
+
   readonly isVisible = signal<boolean>(false);
-  readonly dashOffset = signal<number>(132);
   readonly circumference = 2 * Math.PI * 21; // ~131.95
+  private unsubscribeScroll: (() => void) | null = null;
 
-  @HostListener('window:scroll')
-  onScroll(): void {
-    const scrollY = window.scrollY;
-    this.isVisible.set(scrollY > 300);
+  ngOnInit(): void {
+    this.unsubscribeScroll = this.smoothScroll.onScroll((state) => this.updateProgress(state));
+  }
 
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? scrollY / docHeight : 0;
-    const offset = this.circumference * (1 - Math.min(1, Math.max(0, progress)));
-    this.dashOffset.set(offset);
+  ngOnDestroy(): void {
+    this.unsubscribeScroll?.();
+  }
+
+  private updateProgress(state: ScrollState): void {
+    const visible = state.scroll > 300;
+    if (this.isVisible() !== visible) {
+      this.isVisible.set(visible);
+    }
+
+    if (this.progressCircleRef?.nativeElement) {
+      const offset = this.circumference * (1 - state.progress);
+      this.progressCircleRef.nativeElement.style.strokeDashoffset = `${offset}`;
+    }
   }
 
   scrollToTop(): void {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    this.smoothScroll.scrollTo(0);
   }
 }

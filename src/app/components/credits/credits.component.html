@@ -1,52 +1,183 @@
-<section class="py-5 bg-white border-top">
+<section id="contribuintes" class="py-5 bg-white border-top">
   <div class="container py-4">
     <div class="credits-card">
       <div class="row align-items-center mb-4 pb-3 border-bottom">
         <div class="col-md-8">
-          <span class="section-tag">Ficha Técnica & Institucional</span>
+          <span class="section-tag">Ficha Técnica &amp; Contribuintes</span>
           <h3 class="fw-bold text-navy mb-1">Créditos de Realização</h3>
-          <p class="text-muted small mb-0">Projeto de Extensão Universitária · Curso de Administração · Campus V</p>
+          <p class="text-muted small mb-0">Projeto de Extensão Universitária · Curso de Administração · UNEB Campus V</p>
         </div>
         <div class="col-md-4 text-md-end mt-3 mt-md-0">
           <img src="images/logo_uneb.svg" alt="UNEB" style="height: 48px;">
         </div>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-4 align-items-center">
         <div class="col-lg-6">
-          <div class="credit-block">
-            <div class="credit-title"><i class="bi bi-award"></i> Professoras Orientadoras</div>
-            <div class="credit-names">
-              <strong>Profa. Elenita Barbosa de Souza</strong> (Organização e concepção do Catálogo)<br>
-              <strong>Profa. Mayara Maria de Jesus Almeida</strong> (Metodologia e facilitação das Oficinas)
-            </div>
-          </div>
-
-          <div class="credit-block">
-            <div class="credit-title"><i class="bi bi-building"></i> Gestão Acadêmica Campus V</div>
-            <div class="credit-names">
+          <div class="credit-block mb-3">
+            <div class="credit-title"><i class="bi bi-building me-1"></i> Gestão Acadêmica &amp; Apoio</div>
+            <div class="credit-names small">
               <strong>Direção do DCH – Campus V:</strong> Maria Avani Nascimento Paim<br>
-              <strong>Coordenação do Colegiado de Administração:</strong> Pedro Camilo de Figueiredo Neto
+              <strong>Coordenação de Administração:</strong> Pedro Camilo de Figueiredo Neto<br>
+              <strong>Organização do Catálogo:</strong> Prof.ª Elenita Barbosa de Souza<br>
+              <strong>Apoio Técnico:</strong> Paula Santos de Jesus
             </div>
           </div>
         </div>
 
         <div class="col-lg-6">
-          <div class="credit-block">
-            <div class="credit-title"><i class="bi bi-people"></i> Equipe Editorial de Estudantes (8º Semestre)</div>
-            <div class="credit-names">
-              André Silva de Andrade · Bruna Oliveira dos Santos Costa · Emanuelly Silva dos Santos · Fabiane Oliveira de França · Gabriel da Paz Oliveira · Raíssa Nascimento da Conceição · Ricardo Magalhães Andrade · Vanessa Santos Pereira.
-            </div>
-          </div>
-
-          <div class="credit-block">
-            <div class="credit-title"><i class="bi bi-chat-heart"></i> Pesquisa e Produção de Conteúdo</div>
-            <div class="credit-names">
-              Estudantes do componente curricular de Gestão da Inovação Tecnológica e empreendedores participantes listados no catálogo.
+          <div class="p-4 bg-light rounded-4 border">
+            <h4 class="h6 fw-bold text-navy mb-2">
+              <i class="bi bi-people-fill text-success me-1"></i> Equipe Contribuinte
+            </h4>
+            <p class="small text-muted mb-3">
+              Consulte a lista completa de docentes e discentes que contribuíram para o projeto de extensão e a edição do catálogo.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button"
+                      class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm hover-scale"
+                      (click)="openModal('docentes')">
+                <i class="bi bi-mortarboard-fill me-2"></i>Docentes
+                <span class="badge bg-white text-primary rounded-pill ms-2">{{ docentes.length }}</span>
+              </button>
+              <button type="button"
+                      class="btn btn-success rounded-pill px-4 fw-semibold shadow-sm hover-scale"
+                      (click)="openModal('discentes')">
+                <i class="bi bi-people-fill me-2"></i>Discentes
+                <span class="badge bg-white text-success rounded-pill ms-2">{{ discentes.length }}</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- MODAL DE DOCENTES -->
+  @if (activeModal() === 'docentes') {
+    <div class="catalog-route-backdrop" aria-hidden="true"></div>
+    <div class="modal fade show d-block catalog-route-modal credits-modal-overlay"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="docentesModalTitle"
+         (click)="onBackdropClick($event)">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header catalog-modal-header text-white border-0 py-3 px-4">
+            <div>
+              <span class="badge bg-success rounded-pill px-3 py-1 mb-1">
+                <i class="bi bi-mortarboard-fill me-1"></i> UNEB Campus V · Administração
+              </span>
+              <h2 id="docentesModalTitle" class="modal-title fs-5 fw-bold mb-0 text-white">
+                Docentes Contribuintes ({{ docentes.length }})
+              </h2>
+            </div>
+            <button type="button" class="btn-close btn-close-white shadow-none" aria-label="Fechar" (click)="closeModal()"></button>
+          </div>
+
+          <div class="modal-body p-3 p-md-4" data-lenis-prevent>
+            <div class="list-group list-group-flush rounded-3 border overflow-hidden">
+              @for (docente of docentes; track docente.name) {
+                <div class="list-group-item py-3 px-3 px-md-4 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                  <div>
+                    <div class="fw-bold text-navy">{{ docente.name }}</div>
+                    <small class="text-muted">{{ docente.role }}</small>
+                  </div>
+                  <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 align-self-start align-self-sm-center flex-shrink-0">
+                    <i class="bi bi-calendar-event me-1"></i>{{ docente.year }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light border-top px-4 py-2 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" (click)="openModal('discentes')">
+              <i class="bi bi-people-fill me-1"></i> Ver Discentes
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4 fw-semibold" (click)="closeModal()">
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL DE DISCENTES -->
+  @if (activeModal() === 'discentes') {
+    <div class="catalog-route-backdrop" aria-hidden="true"></div>
+    <div class="modal fade show d-block catalog-route-modal credits-modal-overlay"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="discentesModalTitle"
+         (click)="onBackdropClick($event)">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="modal-header catalog-modal-header text-white border-0 py-3 px-4">
+            <div>
+              <span class="badge bg-success rounded-pill px-3 py-1 mb-1">
+                <i class="bi bi-people-fill me-1"></i> Estudantes de Administração · UNEB
+              </span>
+              <h2 id="discentesModalTitle" class="modal-title fs-5 fw-bold mb-0 text-white">
+                Discentes Contribuintes ({{ discentes.length }})
+              </h2>
+            </div>
+            <button type="button" class="btn-close btn-close-white shadow-none" aria-label="Fechar" (click)="closeModal()"></button>
+          </div>
+
+          <div class="bg-light border-bottom px-3 px-md-4 py-2">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white border-end-0 text-muted">
+                <i class="bi bi-search"></i>
+              </span>
+              <input type="text"
+                     class="form-control border-start-0 ps-0 shadow-none"
+                     placeholder="Buscar discente por nome ou ano..."
+                     [ngModel]="discenteSearch()"
+                     (ngModelChange)="discenteSearch.set($event)">
+              @if (discenteSearch()) {
+                <button type="button" class="btn btn-outline-secondary" (click)="discenteSearch.set('')" aria-label="Limpar busca">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="modal-body p-3 p-md-4" data-lenis-prevent>
+            @if (filteredDiscentes().length > 0) {
+              <div class="list-group list-group-flush rounded-3 border overflow-hidden">
+                @for (discente of filteredDiscentes(); track discente.name) {
+                  <div class="list-group-item py-2 px-3 px-md-4 d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                      <div class="fw-semibold text-navy">{{ discente.name }}</div>
+                      <small class="text-muted">{{ discente.group }}</small>
+                    </div>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 flex-shrink-0 fw-bold">
+                      {{ discente.year }}
+                    </span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="text-center py-4 text-muted small">
+                Nenhum discente encontrado para "{{ discenteSearch() }}".
+              </div>
+            }
+          </div>
+
+          <div class="modal-footer bg-light border-top px-4 py-2 d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold" (click)="openModal('docentes')">
+              <i class="bi bi-mortarboard-fill me-1"></i> Ver Docentes
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4 fw-semibold" (click)="closeModal()">
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 </section>

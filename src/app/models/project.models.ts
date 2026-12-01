@@ -12,15 +12,8 @@ export interface CatalogPage {
   title: string;
   label: string;
   src: string;
-}
-
-export interface MetricItem {
-  label: string;
-  value: number;
-  icon: string;
-  prefix?: string;
-  suffix?: string;
-  isGreen?: boolean;
+  section: string;
+  description: string;
 }
 
 export interface Organization {

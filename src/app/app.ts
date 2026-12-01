@@ -1,32 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
+import { filter } from 'rxjs';
 import { NavbarComponent } from './components/navbar/navbar.component';
-import { HeroComponent } from './components/hero/hero.component';
-import { MetricsComponent } from './components/metrics/metrics.component';
-import { AboutComponent } from './components/about/about.component';
-import { WorkshopsComponent } from './components/workshops/workshops.component';
-import { CatalogComponent } from './components/catalog/catalog.component';
-import { FeirantesComponent } from './components/feirantes/feirantes.component';
-import { GalleryComponent } from './components/gallery/gallery.component';
-import { VideoComponent } from './components/video/video.component';
-import { CreditsComponent } from './components/credits/credits.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { LightboxComponent } from './components/lightbox/lightbox.component';
 import { BackToTopComponent } from './components/back-to-top/back-to-top.component';
+import { SmoothScrollService } from './services/smooth-scroll.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
+    RouterOutlet,
     NavbarComponent,
-    HeroComponent,
-    MetricsComponent,
-    AboutComponent,
-    WorkshopsComponent,
-    CatalogComponent,
-    FeirantesComponent,
-    GalleryComponent,
-    VideoComponent,
-    CreditsComponent,
     FooterComponent,
     LightboxComponent,
     BackToTopComponent
@@ -34,4 +21,23 @@ import { BackToTopComponent } from './components/back-to-top/back-to-top.compone
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {}
+export class App implements OnInit, OnDestroy {
+  private readonly smoothScroll = inject(SmoothScrollService);
+  private readonly swUpdate = inject(SwUpdate, { optional: true });
+
+  ngOnInit(): void {
+    this.smoothScroll.init();
+
+    if (this.swUpdate?.isEnabled) {
+      this.swUpdate.versionUpdates
+        .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
+        .subscribe(() => {
+          this.swUpdate?.activateUpdate().then(() => document.location.reload());
+        });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.smoothScroll.destroy();
+  }
+}

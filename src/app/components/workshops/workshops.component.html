@@ -41,19 +41,19 @@
             <!-- Fotos da Oficina -->
             <div class="workshop-photos">
               <figure class="workshop-main-photo" 
-                      (click)="openImage(workshop.mainPhoto.src, workshop.mainPhoto.alt, workshop.mainPhoto.caption)"
+                      (click)="openWorkshopGallery(workshop, 0)"
+                      role="button"
                       tabindex="0"
-                      (keydown.enter)="openImage(workshop.mainPhoto.src, workshop.mainPhoto.alt, workshop.mainPhoto.caption)">
+                      (keydown.enter)="openWorkshopGallery(workshop, 0)">
                 <img [src]="workshop.mainPhoto.src" [alt]="workshop.mainPhoto.alt" loading="lazy">
-                <figcaption>{{ workshop.mainPhoto.caption }}</figcaption>
               </figure>
               <div class="workshop-sub-photos">
-                @for (sub of workshop.subPhotos; track $index) {
-                  <figure (click)="openImage(sub.src, sub.alt, sub.caption)"
+                @for (sub of workshop.subPhotos; track sub.src; let i = $index) {
+                  <figure (click)="openWorkshopGallery(workshop, i + 1)"
+                          role="button"
                           tabindex="0"
-                          (keydown.enter)="openImage(sub.src, sub.alt, sub.caption)">
+                          (keydown.enter)="openWorkshopGallery(workshop, i + 1)">
                     <img [src]="sub.src" [alt]="sub.alt" loading="lazy">
-                    <figcaption>{{ sub.caption }}</figcaption>
                   </figure>
                 }
               </div>

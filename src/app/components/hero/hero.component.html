@@ -19,11 +19,11 @@
         </h1>
 
         <p class="hero-lead">
-          Iniciativa inovadora de estudantes de Administração aproxima a universidade da comunidade regional e amplia a visibilidade de quem produz, através do catálogo oficial e oficinas práticas de capacitação.
+          Espaço de valorização da agricultura familiar, da produção artesanal e da economia solidária, aproximando a universidade, produtores locais e a comunidade regional.
         </p>
 
         <div class="hero-buttons">
-          <a href="#catalogo" class="btn btn-success btn-lg px-4 py-2 rounded-pill fw-semibold shadow-sm hover-scale">
+          <a routerLink="/catalogo" class="btn btn-success btn-lg px-4 py-2 rounded-pill fw-semibold shadow-sm hover-scale">
             <i class="bi bi-book-half me-2"></i>Folhear Catálogo
           </a>
           <a href="#galeria" class="btn btn-outline-light btn-lg px-4 py-2 rounded-pill fw-semibold hover-scale">
@@ -38,13 +38,11 @@
       <div class="col-lg-5 position-relative">
         <!-- Card de Prévia em Destaque -->
         <div class="hero-card-preview shadow-lg hover-lift" (click)="openPreview()" role="button" tabindex="0" (keydown.enter)="openPreview()" title="Clique para ampliar">
-          <img src="images/foto-01.jpeg" alt="Projeto da Feira Agroecológica na UNEB Campus V" width="600" height="380" fetchpriority="high">
+          <img src="images/capa-do-site.jpeg" alt="Feira Agroecológica na UNEB Campus V" width="600" height="460" fetchpriority="high">
           <div class="hero-card-preview-overlay">
-            <span class="badge bg-success align-self-start mb-2 px-3 py-1 rounded-pill">
+            <span class="badge bg-success align-self-start px-3 py-1 rounded-pill">
               <i class="bi bi-geo-alt-fill me-1"></i> Campus V · Santo Antônio de Jesus
             </span>
-            <h4>Feira Agroecológica UNEB</h4>
-            <p>Comercialização direta, produção sustentável e economia solidária.</p>
           </div>
           <div class="hero-preview-zoom-hint">
             <i class="bi bi-zoom-in"></i>

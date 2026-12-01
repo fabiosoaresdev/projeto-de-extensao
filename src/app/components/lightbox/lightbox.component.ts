@@ -9,6 +9,9 @@ import { LightboxService } from '../../services/lightbox.service';
 export class LightboxComponent {
   readonly lightbox = inject(LightboxService);
 
+  private touchStartX = 0;
+  private touchStartY = 0;
+
   @HostListener('window:keydown', ['$event'])
   handleKeyDown(event: KeyboardEvent): void {
     if (!this.lightbox.isOpen()) return;
@@ -19,6 +22,25 @@ export class LightboxComponent {
       this.lightbox.next();
     } else if (event.key === 'ArrowLeft') {
       this.lightbox.prev();
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    if (event.touches.length !== 1) return;
+    this.touchStartX = event.touches[0].clientX;
+    this.touchStartY = event.touches[0].clientY;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (event.changedTouches.length !== 1) return;
+    const dx = event.changedTouches[0].clientX - this.touchStartX;
+    const dy = event.changedTouches[0].clientY - this.touchStartY;
+    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        this.lightbox.next();
+      } else {
+        this.lightbox.prev();
+      }
     }
   }
 

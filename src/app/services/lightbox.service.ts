@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { SmoothScrollService } from './smooth-scroll.service';
 
 export interface LightboxMedia {
   src: string;
@@ -10,6 +11,8 @@ export interface LightboxMedia {
   providedIn: 'root'
 })
 export class LightboxService {
+  private readonly smoothScroll = inject(SmoothScrollService);
+
   readonly isOpen = signal<boolean>(false);
   readonly currentIndex = signal<number>(0);
   readonly items = signal<LightboxMedia[]>([]);
@@ -19,12 +22,14 @@ export class LightboxService {
     this.items.set(items);
     this.currentIndex.set(Math.max(0, Math.min(startIndex, items.length - 1)));
     this.isOpen.set(true);
+    this.smoothScroll.stop();
     document.body.style.overflow = 'hidden';
   }
 
   close(): void {
     this.isOpen.set(false);
     document.body.style.overflow = '';
+    this.smoothScroll.start();
   }
 
   next(): void {

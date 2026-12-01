@@ -1,70 +1,175 @@
-<section id="sobre" class="py-5 mt-4">
+<section #unifiedSection
+         id="sobre"
+         class="unified-story-section py-5"
+         [class.is-revealed]="isRevealed()">
   <div class="container py-4">
+    <!-- Cabeçalho Unificado -->
     <div class="row text-center justify-content-center">
-      <div class="col-lg-8 section-title-wrap">
-        <span class="section-tag">Colegiado de Administração · Campus V</span>
-        <h2 class="section-title">A Força da Extensão Universitária</h2>
+      <div class="col-lg-9 section-title-wrap mb-4">
+        <span class="section-tag green">
+          <i class="bi bi-flower1 me-1"></i> UNEB Campus V · Administração &amp; Agroecologia
+        </span>
+        <h2 class="section-title mb-2">Conheça a Feira e o Projeto de Extensão</h2>
         <div class="section-bar center"></div>
-        <p class="section-subtitle">
-          Desenvolvido no 8º semestre do curso de Administração, no componente curricular de <strong>Gestão da Inovação Tecnológica</strong>, o projeto fortalece a comercialização e valoriza quem planta e produz.
-        </p>
-      </div>
-    </div>
 
-    <div class="row g-4 mt-2">
-      <!-- Frente 1: O Catálogo -->
-      <div class="col-md-6">
-        <div class="front-card">
-          <div class="front-card-icon">
-            <i class="bi bi-journal-bookmark-fill"></i>
-          </div>
-          <h3>1. O Catálogo Oficial</h3>
-          <p>
-            O <strong>Catálogo da Feira Agroecológica UNEB SAJ</strong> documenta a história, as organizações e os 8 empreendedores da feira. Sob orientação da <strong>Profa. Elenita Barbosa de Souza</strong>, a publicação sistematiza dados, canais de contato e portfólio de produtos agroecológicos e artesanais.
-          </p>
-          <div class="mt-3">
-            <a href="#catalogo" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">
-              <i class="bi bi-eye me-1"></i> Folhear Páginas
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Frente 2: As Oficinas -->
-      <div class="col-md-6">
-        <div class="front-card green">
-          <div class="front-card-icon">
-            <i class="bi bi-lightbulb-fill"></i>
-          </div>
-          <h3>2. As Oficinas de Capacitação</h3>
-          <p>
-            Com o lema <em>"aprender juntos para vender melhor"</em>, foram realizadas oficinas práticas com feirantes e estudantes sob orientação da <strong>Profa. Mayara Maria de Jesus Almeida</strong>. Foco em marketing digital, gestão de estoques, pré-venda por WhatsApp e formação de preço justo.
-          </p>
-          <div class="mt-3">
-            <a href="#oficinas" class="btn btn-outline-success btn-sm rounded-pill fw-semibold">
-              <i class="bi bi-arrow-right-circle me-1"></i> Detalhes das Oficinas
-            </a>
-          </div>
+        <!-- Seletor Transicional Bootstrap com Indicador Deslizante -->
+        <div class="unified-switcher mx-auto mt-4" role="tablist" aria-label="Alternar entre Apresentação e O Projeto">
+          <div class="unified-switcher-slider" [class.slide-right]="activeTab() === 'projeto'" aria-hidden="true"></div>
+          <button type="button"
+                  role="tab"
+                  class="unified-switcher-btn"
+                  [class.active]="activeTab() === 'apresentacao'"
+                  [attr.aria-selected]="activeTab() === 'apresentacao'"
+                  (click)="selectTab('apresentacao')">
+            <i class="bi bi-flower1 me-2"></i>Apresentação da Feira
+          </button>
+          <button type="button"
+                  role="tab"
+                  class="unified-switcher-btn"
+                  [class.active]="activeTab() === 'projeto'"
+                  [attr.aria-selected]="activeTab() === 'projeto'"
+                  (click)="selectTab('projeto')">
+            <i class="bi bi-mortarboard-fill me-2"></i>O Projeto de Extensão
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Banner FEMPA -->
-    <div class="card border-0 shadow-sm rounded-4 mt-5 p-4 bg-white border-start border-4 border-primary">
-      <div class="row align-items-center">
-        <div class="col-lg-8">
-          <span class="badge bg-primary mb-2">Reconhecimento Acadêmico</span>
-          <h4 class="fw-bold text-navy mb-2">Presença de Destaque na 12ª FEMPA</h4>
-          <p class="mb-0 text-muted">
-            Como coroação das atividades, o projeto levou a Feira Agroecológica à <strong>12ª Feira de Empreendedorismo Acadêmico (FEMPA)</strong> da UNEB, com estande temático, distribuição de exemplares impressos do catálogo e comercialização direta pelos feirantes.
-          </p>
+    <!-- Palco com Animação Transicional entre Apresentação e O Projeto -->
+    <div class="unified-stage">
+      @if (activeTab() === 'apresentacao') {
+        <div class="unified-panel"
+             [class.slide-from-left]="transitionDirection() === 'backward'"
+             [class.slide-from-right]="transitionDirection() === 'forward'"
+             role="tabpanel">
+          <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+              <div class="presentation-card shadow-sm">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-geo-alt-fill me-1"></i> Santo Antônio de Jesus · BA
+                  </span>
+                  <span class="small text-muted fw-medium">Etapa 1 de 2 · Apresentação</span>
+                </div>
+
+                <h3 class="fw-bold text-navy mb-3">Feira Agroecológica da UNEB Campus V</h3>
+
+                <p class="presentation-text">
+                  A Feira Agroecológica da UNEB Campus V é um espaço de valorização da agricultura familiar, da produção artesanal e da economia solidária, reunindo agricultores, artesãos e pequenos empreendedores. A iniciativa promove a exposição e comercialização de alimentos frescos, produtos cultivados de forma sustentável e trabalhos artesanais, incentivando o consumo consciente e a valorização dos produtores locais. Além de contribuir para a geração de renda e o fortalecimento da economia regional, a feira proporciona um ambiente de integração, troca de experiências e compartilhamento de saberes entre produtores, comunidade acadêmica e sociedade. Dessa forma, reafirma a importância da produção local, da sustentabilidade e do desenvolvimento comunitário.
+                </p>
+
+                <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                  <button type="button"
+                          class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm hover-scale"
+                          (click)="selectTab('projeto')">
+                    Conhecer o Projeto de Extensão <i class="bi bi-arrow-right ms-2"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-          <a href="#galeria" class="btn btn-primary rounded-pill px-4 fw-semibold">
-            <i class="bi bi-camera me-1"></i> Ver Fotos do Estande
-          </a>
+      } @else {
+        <div class="unified-panel"
+             [class.slide-from-right]="transitionDirection() === 'forward'"
+             [class.slide-from-left]="transitionDirection() === 'backward'"
+             role="tabpanel">
+          <!-- Texto Principal Otimizado -->
+          <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+              <div class="about-overview-card shadow-sm">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-mortarboard-fill me-1"></i> Curso de Administração · UNEB
+                  </span>
+                  <span class="small text-muted fw-medium">Etapa 2 de 2 · O Projeto</span>
+                </div>
+
+                <h3 class="fw-bold text-navy mb-3">A Força da Extensão Universitária</h3>
+
+                <p class="about-overview-text mb-0">
+                  Desenvolvido por professores e estudantes do curso de <strong>Administração da UNEB</strong>, o projeto nasceu com o propósito de aproximar o conhecimento acadêmico das necessidades reais dos produtores da Feira Agroecológica. Ao longo do semestre, por meio de escuta ativa, diálogo contínuo e diagnóstico em campo, os discentes elaboraram soluções práticas voltadas à divulgação, comercialização e gestão dos empreendimentos — incluindo a produção do catálogo oficial, planos de marketing e ferramentas de controle e organização. Mais do que aplicar os conteúdos de sala de aula, a iniciativa fortaleceu a troca de experiências entre universidade e comunidade.
+                </p>
+
+                <div class="d-flex justify-content-start mt-4 pt-3 border-top">
+                  <button type="button"
+                          class="btn btn-outline-success rounded-pill px-4 fw-semibold"
+                          (click)="selectTab('apresentacao')">
+                    <i class="bi bi-arrow-left me-2"></i> Voltar à Apresentação
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frentes de Atuação (Bootstrap Grid) -->
+          <div class="row g-4 mt-1">
+            <div class="col-md-4">
+              <div class="front-card h-100">
+                <div class="front-card-icon">
+                  <i class="bi bi-chat-dots-fill"></i>
+                </div>
+                <h3>1. Escuta Ativa &amp; Diagnóstico</h3>
+                <p>
+                  Interação direta com os feirantes ao longo do semestre para ouvir demandas, compreender rotinas produtivas e identificar oportunidades concretas de melhoria.
+                </p>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="front-card green h-100">
+                <div class="front-card-icon">
+                  <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+                <h3>2. Catálogo &amp; Marketing</h3>
+                <p>
+                  Elaboração do <strong>Catálogo Oficial</strong> (sob orientação da <strong>Profa. Elenita Barbosa de Souza</strong>) e planos de divulgação para ampliar o alcance dos produtores.
+                </p>
+                <div class="mt-auto pt-3">
+                  <a routerLink="/catalogo" class="btn btn-outline-success btn-sm rounded-pill fw-semibold">
+                    <i class="bi bi-book-half me-1"></i> Abrir Catálogo
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="front-card h-100">
+                <div class="front-card-icon">
+                  <i class="bi bi-clipboard2-check-fill"></i>
+                </div>
+                <h3>3. Gestão, Controle &amp; Oficinas</h3>
+                <p>
+                  Ferramentas de organização, gestão de estoques, pré-venda por WhatsApp e formação de preço justo, consolidadas nas oficinas com a <strong>Profa. Mayara Maria de Jesus Almeida</strong>.
+                </p>
+                <div class="mt-auto pt-3">
+                  <a href="#oficinas" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Ver Oficinas
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner FEMPA -->
+          <div class="card border-0 shadow-sm rounded-4 mt-5 p-4 bg-white border-start border-4 border-primary">
+            <div class="row align-items-center">
+              <div class="col-lg-8">
+                <span class="badge bg-primary mb-2">Reconhecimento Acadêmico</span>
+                <h4 class="fw-bold text-navy mb-2">Presença de Destaque na 12ª FEMPA</h4>
+                <p class="mb-0 text-muted">
+                  Como coroação das atividades, o projeto levou a Feira Agroecológica à <strong>12ª Feira de Empreendedorismo Acadêmico (FEMPA)</strong> da UNEB, com estande temático, distribuição de exemplares impressos do catálogo e comercialização direta pelos feirantes.
+                </p>
+              </div>
+              <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <a href="#galeria" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                  <i class="bi bi-camera me-1"></i> Ver Fotos do Estande
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      }
     </div>
   </div>
 </section>

@@ -1,6 +1,6 @@
 <!-- BARRA DE PROGRESSO DE ROLAGEM DINÂMICA -->
 <div class="reading-progress-track" aria-hidden="true">
-  <div class="reading-progress-bar" [style.width.%]="scrollProgress()"></div>
+  <div #progressBar class="reading-progress-bar"></div>
 </div>
 
 <!-- TOPBAR INSTITUCIONAL DCH -->
@@ -27,7 +27,7 @@
   <nav class="navbar navbar-expand-xl py-0">
     <div class="container">
       <!-- Logo e Identidade DCH -->
-      <a class="navbar-brand d-flex align-items-center" href="#inicio">
+      <a class="navbar-brand d-flex align-items-center" href="#inicio" (click)="scrollToSection($event, 'inicio')">
         <img src="images/logo_uneb.svg" alt="Logo UNEB" class="navbar-brand-logo" width="130" height="48">
         <div class="navbar-brand-text d-none d-sm-flex">
           <span class="navbar-brand-title">DCH V · UNEB</span>
@@ -44,28 +44,19 @@
       <div class="collapse navbar-collapse" [class.show]="isMobileMenuOpen()" id="navbarContent">
         <ul class="navbar-nav ms-auto align-items-xl-center">
           <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'inicio'" href="#inicio" (click)="closeMobileMenu()">Início</a>
+            <a class="nav-link" [class.active]="activeSection() === 'inicio'" href="#inicio" (click)="scrollToSection($event, 'inicio')">Início</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'sobre'" href="#sobre" (click)="closeMobileMenu()">O Projeto</a>
+            <a class="nav-link" [class.active]="activeSection() === 'oficinas'" href="#oficinas" (click)="scrollToSection($event, 'oficinas')">Produtos</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'oficinas'" href="#oficinas" (click)="closeMobileMenu()">Oficinas</a>
+            <a class="nav-link" [class.active]="activeSection() === 'feirantes'" href="#feirantes" (click)="scrollToSection($event, 'feirantes')">Quem Faz a Feira</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'catalogo'" href="#catalogo" (click)="closeMobileMenu()">Catálogo</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'feirantes'" href="#feirantes" (click)="closeMobileMenu()">Quem Faz a Feira</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'galeria'" href="#galeria" (click)="closeMobileMenu()">Galeria</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" [class.active]="activeSection() === 'videos'" href="#videos" (click)="closeMobileMenu()">Vídeo</a>
+            <a class="nav-link" [class.active]="activeSection() === 'galeria'" href="#galeria" (click)="scrollToSection($event, 'galeria')">Galeria</a>
           </li>
           <li class="nav-item ms-xl-2 my-2 my-xl-0">
-            <a href="#catalogo" class="btn btn-success btn-nav-action text-white" (click)="closeMobileMenu()">
+            <a routerLink="/catalogo" class="btn btn-success btn-nav-action text-white" (click)="closeMobileMenu()">
               <i class="bi bi-book-half me-1"></i> Ver Catálogo
             </a>
           </li>

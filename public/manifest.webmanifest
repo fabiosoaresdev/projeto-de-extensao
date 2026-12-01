@@ -1,0 +1,20 @@
+{
+  "name": "Feira Agroecológica UNEB Campus V",
+  "short_name": "Feira UNEB V",
+  "description": "Projeto de extensão de Administração da UNEB Campus V valorizando a agricultura familiar, a produção artesanal e a economia solidária.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0F2A47",
+  "background_color": "#F4F9FC",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

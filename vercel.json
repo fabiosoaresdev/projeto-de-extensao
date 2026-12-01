@@ -2,9 +2,42 @@
   "framework": "angular",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/feira-agroecologica/browser",
+  "headers": [
+    {
+      "source": "/ngsw-worker.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/ngsw.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!ngsw-worker\\.js|ngsw\\.json|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|favicon\\.svg|images/|docs/|media/).*)",
       "destination": "/index.html"
     }
   ]

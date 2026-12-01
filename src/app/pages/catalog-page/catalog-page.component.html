@@ -1,0 +1,341 @@
+<!-- Fundo da Rota Especial /catalogo -->
+<section class="catalog-route-backdrop" aria-hidden="true"></section>
+
+<!-- Modal Bootstrap 5 Dedicada ao Catálogo Completo (35 Páginas) -->
+<div class="modal fade show d-block catalog-route-modal"
+     tabindex="-1"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="catalogModalTitle"
+     (click)="onBackdropClick($event)">
+  <div class="modal-dialog modal-xl modal-fullscreen-md-down modal-dialog-centered modal-dialog-scrollable catalog-modal-dialog">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+
+      <!-- Cabeçalho Bootstrap -->
+      <div class="modal-header catalog-modal-header text-white border-0 py-2 py-md-3 px-3 px-md-4">
+        <div class="d-flex flex-column gap-1">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge bg-success rounded-pill px-2 px-md-3 py-1">
+              <i class="bi bi-journal-bookmark-fill me-1"></i> Edição Completa · 35 Páginas
+            </span>
+            <span class="badge bg-light text-dark rounded-pill px-2 px-md-3 py-1 d-none d-sm-inline-block">
+              UNEB Campus V · 2026
+            </span>
+          </div>
+          <h1 id="catalogModalTitle" class="modal-title fs-6 fs-md-4 fw-bold mb-0 text-white">
+            Catálogo da Feira Agroecológica
+          </h1>
+        </div>
+
+        <button type="button"
+                class="btn-close btn-close-white shadow-none"
+                aria-label="Fechar catálogo e voltar ao início"
+                (click)="closeModal()">
+        </button>
+      </div>
+
+      <!-- Barra de Abas e Ações Rápidas -->
+      <div class="bg-light border-bottom px-3 px-md-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <ul class="nav nav-pills gap-1 gap-md-2 catalog-modal-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button type="button"
+                    class="nav-link rounded-pill px-3 py-1 fw-semibold small"
+                    [class.active]="activeTab() === 'viewer'"
+                    (click)="setTab('viewer')">
+              <i class="bi bi-book-half me-1"></i> Folhear (35 págs.)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button"
+                    class="nav-link rounded-pill px-3 py-1 fw-semibold small"
+                    [class.active]="activeTab() === 'details'"
+                    (click)="setTab('details')">
+              <i class="bi bi-info-circle-fill me-1"></i> Sumário &amp; Ficha
+            </button>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <a [href]="pdfUrl"
+             target="_blank"
+             rel="noopener noreferrer"
+             download="Catalogo-Feira-Agroecologica-UNEB-2026.pdf"
+             class="btn btn-sm btn-outline-primary rounded-pill px-2 px-md-3 fw-semibold">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i><span class="d-none d-sm-inline">Baixar PDF</span><span class="d-sm-none">PDF</span>
+          </a>
+          @if (activeTab() === 'viewer') {
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary rounded-pill px-2 px-md-3 d-none d-lg-inline-flex align-items-center"
+                    (click)="toggleAutoPlay()">
+              <i class="bi me-1" [class.bi-play-fill]="!isAutoPlaying()" [class.bi-pause-fill]="isAutoPlaying()"></i>
+              {{ isAutoPlaying() ? 'Pausar' : 'Auto' }}
+            </button>
+            <button type="button"
+                    class="btn btn-sm btn-success rounded-pill px-2 px-md-3 fw-semibold"
+                    (click)="openFullscreen()">
+              <i class="bi bi-arrows-fullscreen me-1"></i><span class="d-none d-sm-inline">Tela Cheia</span><span class="d-sm-none">Zoom</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Corpo Rolável da Modal -->
+      <div class="modal-body p-3 p-md-4" data-lenis-prevent>
+        @if (activeTab() === 'viewer') {
+          <!-- Atalhos de Capítulos do Sumário (rolável no mobile) -->
+          <div class="catalog-chapters-bar mb-3">
+            @for (chapter of chapters; track chapter.label) {
+              <button type="button"
+                      class="btn btn-sm rounded-pill px-3 fw-semibold flex-shrink-0"
+                      [class.btn-success]="isChapterActive(chapter)"
+                      [class.btn-outline-secondary]="!isChapterActive(chapter)"
+                      (click)="goToPageNumber(chapter.startPage)">
+                {{ chapter.label }}
+              </button>
+            }
+          </div>
+
+          <div class="row g-3 g-lg-4 align-items-start">
+            <!-- Coluna da Imagem Interativa com Swipe Touch -->
+            <div class="col-lg-7">
+              <div class="catalog-modal-stage rounded-4 position-relative p-2 p-md-4 text-center"
+                   (touchstart)="onTouchStart($event)"
+                   (touchmove)="onTouchMove($event)"
+                   (touchend)="onTouchEnd()"
+                   (touchcancel)="onTouchEnd()">
+                <button type="button"
+                        class="catalog-arrow-btn prev d-none d-md-flex"
+                        (click)="prevPage()"
+                        aria-label="Página anterior">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <div class="catalog-page-frame mx-auto"
+                     [class.is-dragging]="isDragging()"
+                     [class.flip-next]="!isDragging() && slideDirection() === 'next'"
+                     [class.flip-prev]="!isDragging() && slideDirection() === 'prev'"
+                     [style.transform]="dragOffsetX() !== 0 ? 'translateX(' + dragOffsetX() + 'px) rotate(' + (dragOffsetX() * 0.025) + 'deg)' : null"
+                     (click)="onStageImageClick()"
+                     role="button"
+                     tabindex="0"
+                     (keydown.enter)="openFullscreen()"
+                     title="Clique para ampliar ou arraste para o lado para folhear">
+                  <img [src]="currentPage().src"
+                       [alt]="currentPage().title"
+                       class="img-fluid catalog-active-img shadow"
+                       draggable="false"
+                       loading="eager">
+                  <div class="catalog-zoom-hint d-none d-md-block">
+                    <i class="bi bi-zoom-in me-1"></i> Clique para ampliar
+                  </div>
+                </div>
+
+                <button type="button"
+                        class="catalog-arrow-btn next d-none d-md-flex"
+                        (click)="nextPage()"
+                        aria-label="Próxima página">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+
+              <!-- Controles Diretos Mobile (Swipe + Toque fácil com o polegar) -->
+              <div class="catalog-mobile-controls d-flex d-md-none align-items-center justify-content-between gap-2 mt-3">
+                <button type="button"
+                        class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold flex-shrink-0"
+                        (click)="prevPage()"
+                        aria-label="Página anterior">
+                  <i class="bi bi-chevron-left me-1"></i> Anterior
+                </button>
+                <div class="text-center small text-muted lh-sm">
+                  <strong class="d-block text-navy">{{ activeIndex() + 1 }} / {{ catalogPages().length }}</strong>
+                  <span class="catalog-swipe-cue"><i class="bi bi-arrow-left-right me-1 text-success"></i>Arraste</span>
+                </div>
+                <button type="button"
+                        class="btn btn-primary rounded-pill px-3 py-2 fw-semibold flex-shrink-0"
+                        (click)="nextPage()"
+                        aria-label="Próxima página">
+                  Próxima <i class="bi bi-chevron-right ms-1"></i>
+                </button>
+              </div>
+
+              <!-- Barra de Progresso Bootstrap -->
+              <div class="mt-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>{{ currentPage().label }}</span>
+                  <span>Página {{ activeIndex() + 1 }} de {{ catalogPages().length }} ({{ progressPercent() }}%)</span>
+                </div>
+                <div class="progress" style="height: 6px;" role="progressbar" [attr.aria-valuenow]="progressPercent()" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar bg-success" [style.width.%]="progressPercent()"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Coluna de Detalhes da Página Atual -->
+            <div class="col-lg-5">
+              <div class="card border-0 bg-light rounded-4 p-3 p-md-4 h-100">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2 mb-md-3">
+                  <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold">
+                    {{ currentPage().section }}
+                  </span>
+                  <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">
+                    {{ currentPage().label }}
+                  </span>
+                </div>
+
+                <h2 class="h5 fw-bold text-navy mb-2 mb-md-3">{{ currentPage().title }}</h2>
+                <p class="text-muted mb-3 mb-md-4" style="text-align: justify;">
+                  {{ currentPage().description }}
+                </p>
+
+                <ul class="list-group list-group-flush rounded-3 overflow-hidden mb-3 mb-md-4 small">
+                  <li class="list-group-item d-flex justify-content-between align-items-center bg-white">
+                    <span class="text-muted"><i class="bi bi-file-earmark-text text-primary me-2"></i>Edição completa</span>
+                    <strong>35 páginas (2026)</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center bg-white">
+                    <span class="text-muted"><i class="bi bi-mortarboard text-success me-2"></i>Coordenação</span>
+                    <strong>Prof.ª Elenita B. de Souza</strong>
+                  </li>
+                  <li class="list-group-item d-flex justify-content-between align-items-center bg-white">
+                    <span class="text-muted"><i class="bi bi-geo-alt text-danger me-2"></i>Campus</span>
+                    <strong>UNEB Campus V · SAJ</strong>
+                  </li>
+                </ul>
+
+                <div class="d-none d-md-flex flex-wrap gap-2 mt-auto">
+                  <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" (click)="prevPage()">
+                    <i class="bi bi-arrow-left me-1"></i> Anterior
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" (click)="nextPage()">
+                    Próxima <i class="bi bi-arrow-right ms-1"></i>
+                  </button>
+                  <a [href]="pdfUrl"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     class="btn btn-outline-success btn-sm rounded-pill px-3">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Abrir PDF
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Miniaturas das 35 Páginas para Seleção Direta -->
+          <div class="mt-4 pt-3 border-top">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-semibold text-navy">
+                <i class="bi bi-collection me-1 text-success"></i> Todas as 35 páginas em miniatura:
+              </span>
+              <span class="small text-muted d-none d-md-inline">
+                Teclas <kbd>←</kbd> <kbd>→</kbd> para folhear · <kbd>Esc</kbd> para fechar
+              </span>
+            </div>
+
+            <div #catalogStrip class="catalog-strip">
+              @for (page of catalogPages(); track page.pageNumber; let i = $index) {
+                <div class="catalog-page-item"
+                     [class.selected]="i === activeIndex()"
+                     (click)="selectPage(i)"
+                     role="button"
+                     tabindex="0"
+                     (keydown.enter)="selectPage(i)">
+                  <img [src]="page.src" [alt]="page.title" loading="lazy">
+                  <div class="page-label">Pág. {{ page.pageNumber }}</div>
+                  @if (i === activeIndex()) {
+                    <div class="page-active-badge"><i class="bi bi-eye-fill"></i></div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        } @else {
+          <!-- Aba de Sumário Interativo & Ficha Técnica Oficial (Página 2 e 3 do PDF) -->
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="card border-0 bg-light rounded-4 p-3 p-md-4 h-100">
+                <span class="badge bg-primary-subtle text-primary align-self-start rounded-pill px-3 py-2 mb-3">
+                  <i class="bi bi-journal-text me-1"></i> Ficha Técnica Oficial · 2026
+                </span>
+                <h2 class="h5 fw-bold text-navy mb-3">Catálogo dos Agricultores e Agricultoras da Feira Agroecológica da UNEB</h2>
+                <p class="text-muted small mb-3" style="text-align: justify;">
+                  Integra o Projeto de Extensão Feira Agroecológica – UNEB Campus V, desenvolvido pelo curso de Administração em articulação com os componentes curriculares: <strong>Administração de Materiais</strong> (Prof. Dey Salvador Sánchez Rodríguez), <strong>Fundamentos e Análise de Custos</strong> (Prof. João Smith Gomes dos Santos), <strong>Gestão Ambiental e Sustentabilidade</strong> (Prof.ª Elenita Barbosa de Souza), <strong>Gestão da Inovação Tecnológica</strong> (Prof.ª Mayara Maria de Jesus Almeida) e <strong>Marketing Estratégico</strong> (Prof.ª Daniela Magalhães Costa de Jesus).
+                </p>
+
+                <div class="border-top pt-3 small">
+                  <div class="mb-2"><strong>Direção do DCH – Campus V:</strong> Maria Avani Nascimento Paim</div>
+                  <div class="mb-2"><strong>Coordenação de Administração:</strong> Pedro Camilo de Figueiredo Neto</div>
+                  <div class="mb-2"><strong>Organização e Coordenação do Catálogo:</strong> Prof.ª Elenita Barbosa de Souza</div>
+                  <div class="mb-2"><strong>Apoio Técnico:</strong> Paula Santos de Jesus</div>
+                  <div class="mb-2">
+                    <strong>Levantamento de Informações e Conteúdos:</strong> Alessandra de Jesus Barbosa, Brenno Costa Moreira, Cecília Correia Moreira, Damião Vinícius de Oliveira dos Santos, David Cristyan Andrade dos Santos, Éverton Barbosa Santos, Flávia Couceiros de Matos, Gabriel Souza de Oliveira, Gabriella Santos Bispo, Isabella Ferreira Lessa, Jailane Silva Santos, Juliana Nogueira da Silva, Kauan Souza de Jesus, Luiz Gustavo Rodrigues Couto, Mariana Bastos Lirio de Jesus e Uilton de Almeida Souza.
+                  </div>
+                  <div>
+                    <strong>Equipe Editorial:</strong> André Silva de Andrade, Bruna Oliveira dos Santos Costa, Emanuelly Silva dos Santos, Fabiane Oliveira de França, Gabriel da Paz Oliveira, Raíssa Nascimento da Conceição, Ricardo Magalhães Andrade e Vanessa Santos Pereira.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="card border-0 bg-light rounded-4 p-3 p-md-4 mb-4">
+                <h3 class="h5 fw-bold text-navy mb-2">
+                  <i class="bi bi-diagram-3-fill text-primary me-2"></i>Associações e Cooperativa
+                </h3>
+                <p class="small text-muted mb-3">Toque em qualquer organização para abrir sua página no catálogo:</p>
+                <div class="list-group list-group-flush rounded-3 overflow-hidden">
+                  @for (org of organizations(); track org.name) {
+                    <button type="button"
+                            class="list-group-item list-group-item-action bg-white py-2 px-3 text-start"
+                            (click)="goToPageNumber(orgPageMap[org.name] || 6)">
+                      <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
+                        <strong class="text-navy">{{ org.name }}</strong>
+                        <span class="badge bg-success-subtle text-success rounded-pill">Pág. {{ orgPageMap[org.name] }} · {{ org.origin }}</span>
+                      </div>
+                      <small class="text-muted d-block mt-1">{{ org.description }}</small>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="card border-0 bg-light rounded-4 p-3 p-md-4">
+                <h3 class="h5 fw-bold text-navy mb-2">
+                  <i class="bi bi-person-hearts text-success me-2"></i>Empreendedores (Págs. 10–29)
+                </h3>
+                <p class="small text-muted mb-3">Toque em um empreendedor para ir direto à sua história:</p>
+                <div class="d-flex flex-wrap gap-2">
+                  @for (emp of entrepreneurs(); track emp.name) {
+                    <button type="button"
+                            class="btn btn-sm bg-white text-dark border rounded-pill px-3 py-2 text-start"
+                            (click)="goToPageNumber(entrepreneurPageMap[emp.name] || 10)">
+                      <strong class="text-navy">{{ emp.name }}</strong>
+                      <span class="text-success fw-semibold ms-1">· Pág. {{ entrepreneurPageMap[emp.name] }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Rodapé Bootstrap da Modal -->
+      <div class="modal-footer bg-light border-top px-3 px-md-4 py-2 py-md-3 d-flex justify-content-between align-items-center gap-2">
+        <a routerLink="/" class="btn btn-outline-secondary btn-sm rounded-pill px-3 px-md-4 fw-semibold">
+          <i class="bi bi-arrow-left me-1"></i> Voltar
+        </a>
+        <div class="d-flex align-items-center gap-2">
+          @if (activeTab() === 'details') {
+            <button type="button" class="btn btn-success btn-sm rounded-pill px-3 px-md-4 fw-semibold" (click)="setTab('viewer')">
+              <i class="bi bi-book-half me-1"></i> Folhear Páginas
+            </button>
+          } @else {
+            <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 px-md-4 fw-semibold" (click)="setTab('details')">
+              <i class="bi bi-info-circle me-1"></i> Sumário &amp; Ficha
+            </button>
+          }
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

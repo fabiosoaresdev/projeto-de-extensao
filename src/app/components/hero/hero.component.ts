@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LightboxService } from '../../services/lightbox.service';
 
 @Component({
   selector: 'app-hero',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './hero.component.html'
 })
 export class HeroComponent {
@@ -12,9 +14,9 @@ export class HeroComponent {
   openPreview(): void {
     this.lightbox.open([
       {
-        src: 'images/foto-01.jpeg',
-        alt: 'Projeto da Feira Agroecológica na UNEB Campus V',
-        caption: 'Projeto de Extensão da Feira Agroecológica na UNEB Campus V - Santo Antônio de Jesus'
+        src: 'images/capa-do-site.jpeg',
+        alt: 'Feira Agroecológica na UNEB Campus V',
+        caption: 'Feira Agroecológica na UNEB Campus V - Santo Antônio de Jesus'
       }
     ], 0);
   }
