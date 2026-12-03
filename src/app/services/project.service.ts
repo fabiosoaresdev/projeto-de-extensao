@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { GalleryItem, CatalogPage, Organization, Entrepreneur, Workshop } from '../models/project.models';
+import { GalleryItem, TestimonialVideo, CatalogPage, Organization, Entrepreneur, Workshop } from '../models/project.models';
 
 @Injectable({
   providedIn: 'root'
@@ -494,6 +494,14 @@ export class ProjectService {
       alt: 'Exposição de produtos agroecológicos e peças exclusivas',
       caption: 'Exposição de produtos agroecológicos e peças exclusivas',
       category: 'produtos'
+    }
+  ]);
+
+  readonly testimonials = signal<TestimonialVideo[]>([
+    {
+      id: 1,
+      name: 'Rita Barbosa',
+      src: 'images/depoimentos/rita-barbosa.mp4'
     }
   ]);
 }

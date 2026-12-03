@@ -7,6 +7,13 @@ export interface GalleryItem {
   badge?: string;
 }
 
+export interface TestimonialVideo {
+  id: number;
+  name: string;
+  src: string;
+  role?: string;
+}
+
 export interface CatalogPage {
   pageNumber: number;
   title: string;

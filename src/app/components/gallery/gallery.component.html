@@ -1,20 +1,23 @@
 <section id="galeria" class="py-5 bg-white border-top border-bottom">
   <div class="container py-4">
     <div class="row text-center justify-content-center">
-      <div class="col-lg-8 section-title-wrap mb-4">
+      <div class="col-lg-9 section-title-wrap mb-4">
         <h2 class="section-title">Galeria</h2>
         <div class="section-bar center"></div>
 
-        <!-- Abas Dedicadas: Fotos | Vídeo Stand na FEMPA -->
-        <div class="unified-switcher gallery-switcher mx-auto mt-4" role="tablist" aria-label="Alternar entre Fotos e Vídeo Stand na FEMPA">
-          <div class="unified-switcher-slider" [class.slide-right]="activeTab() === 'video'" aria-hidden="true"></div>
+        <!-- Abas Dedicadas: Fotos | Vídeo Stand na FEMPA | Depoimentos -->
+        <div class="unified-switcher gallery-switcher mx-auto mt-4" role="tablist" aria-label="Alternar entre Fotos, Stand na FEMPA 2026 e Depoimentos">
+          <div class="unified-switcher-slider"
+               [class.slide-middle]="activeTab() === 'video'"
+               [class.slide-end]="activeTab() === 'depoimentos'"
+               aria-hidden="true"></div>
           <button type="button"
                   role="tab"
                   class="unified-switcher-btn"
                   [class.active]="activeTab() === 'fotos'"
                   [attr.aria-selected]="activeTab() === 'fotos'"
                   (click)="setTab('fotos')">
-            <i class="bi bi-images me-2"></i>Fotos
+            <i class="bi bi-images me-sm-2"></i><span>Fotos</span>
           </button>
           <button type="button"
                   role="tab"
@@ -22,14 +25,25 @@
                   [class.active]="activeTab() === 'video'"
                   [attr.aria-selected]="activeTab() === 'video'"
                   (click)="setTab('video')">
-            <i class="bi bi-play-circle-fill me-2"></i>Stand na FEMPA 2026
+            <i class="bi bi-play-circle-fill me-sm-2"></i><span>Stand na FEMPA 2026</span>
+          </button>
+          <button type="button"
+                  role="tab"
+                  class="unified-switcher-btn"
+                  [class.active]="activeTab() === 'depoimentos'"
+                  [attr.aria-selected]="activeTab() === 'depoimentos'"
+                  (click)="setTab('depoimentos')">
+            <i class="bi bi-chat-quote-fill me-sm-2"></i><span>Depoimentos</span>
           </button>
         </div>
       </div>
     </div>
 
     @if (activeTab() === 'fotos') {
-      <div class="unified-panel slide-from-left" role="tabpanel">
+      <div class="unified-panel"
+           [class.slide-from-left]="transitionDirection() === 'backward'"
+           [class.slide-from-right]="transitionDirection() === 'forward'"
+           role="tabpanel">
         <div class="gallery-grid">
           @for (item of allItems(); track item.id) {
             <div class="gallery-card" (click)="openLightbox(item)" role="button" tabindex="0" (keydown.enter)="openLightbox(item)">
@@ -39,8 +53,11 @@
           }
         </div>
       </div>
-    } @else {
-      <div class="unified-panel slide-from-right" role="tabpanel">
+    } @else if (activeTab() === 'video') {
+      <div class="unified-panel"
+           [class.slide-from-left]="transitionDirection() === 'backward'"
+           [class.slide-from-right]="transitionDirection() === 'forward'"
+           role="tabpanel">
         <div class="row justify-content-center">
           <div class="col-lg-9 col-xl-8">
             <div class="gallery-video-shell shadow-sm rounded-4 overflow-hidden">
@@ -54,6 +71,41 @@
               </video>
             </div>
           </div>
+        </div>
+      </div>
+    } @else {
+      <div class="unified-panel"
+           [class.slide-from-left]="transitionDirection() === 'backward'"
+           [class.slide-from-right]="transitionDirection() === 'forward'"
+           role="tabpanel">
+        <div class="row g-4 justify-content-center">
+          @for (testimonial of testimonials(); track testimonial.id) {
+            <div [class]="testimonials().length === 1 ? 'col-lg-9 col-xl-8' : 'col-md-6 col-lg-5'">
+              <article class="testimonial-video-card">
+                <div class="gallery-video-shell">
+                  <video class="gallery-video-player"
+                         [src]="testimonial.src + '#t=0.001'"
+                         [attr.aria-label]="'Depoimento em vídeo de ' + testimonial.name"
+                         controls
+                         playsinline
+                         preload="metadata">
+                    Seu navegador não suporta a reprodução de vídeo HTML5.
+                  </video>
+                </div>
+                <div class="testimonial-video-meta">
+                  <div>
+                    <h3 class="h5 fw-bold mb-0">{{ testimonial.name }}</h3>
+                    @if (testimonial.role) {
+                      <p class="small text-muted mb-0 mt-1">{{ testimonial.role }}</p>
+                    }
+                  </div>
+                  <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-semibold">
+                    <i class="bi bi-chat-quote-fill me-1"></i>Depoimento
+                  </span>
+                </div>
+              </article>
+            </div>
+          }
         </div>
       </div>
     }
